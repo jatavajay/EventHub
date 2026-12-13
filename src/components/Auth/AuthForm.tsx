@@ -53,7 +53,7 @@ const AuthForm: React.FC = () => {
     try {
       await signIn(data.email, data.password);
       toast.success('Welcome back!');
-      // Stay on current page instead of redirecting to admin
+      navigate('/admin');
     } catch (error: any) {
       toast.error(error.message || 'Error signing in');
     } finally {
@@ -65,7 +65,7 @@ const AuthForm: React.FC = () => {
     setLoading(true);
     try {
       await signUp(data.email, data.password, data.name);
-      toast.success('Account created successfully! Please check your email to verify your account.');
+      toast.success('Account created! You can now sign in.');
       setIsSignUp(false);
     } catch (error: any) {
       toast.error(error.message || 'Error creating account');

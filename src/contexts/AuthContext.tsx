@@ -155,8 +155,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const signUp = async (email: string, password: string, name: string) => {
     try {
-      // Use real Supabase authentication
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -165,6 +164,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (error) throw error;
+
+      // Create profile row immediately after signup
+      if (data.user) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .insert({
+            id: data.user.id,
+            email,
+            name,
+            role: 'user'
+          });
+
+        if (profileError && profileError.code !== '23505') {
+          // 23505 = unique violation (profile already exists), safe to ignore
+          console.error('Profile creation error:', profileError);
+        }
+      }
     } catch (error) {
       console.error('Sign up error:', error);
       throw error;
