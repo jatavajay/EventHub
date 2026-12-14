@@ -5,28 +5,16 @@ import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { 
   Calendar, 
-  Clock, 
   MapPin, 
-  Users, 
-  Star, 
   ArrowRight,
-  Music,
-  Laptop,
-  Briefcase,
-  Activity,
-  GraduationCap,
-  Palette,
-  Code,
   Moon,
   Sun,
-  Search,
   Mail,
   Phone,
   Facebook,
   Twitter,
   Instagram,
   Linkedin,
-  MoreHorizontal,
   Plus,
   Settings,
   User,
@@ -39,7 +27,12 @@ import {
   BookOpen,
   Brush,
   Terminal,
-  Zap
+  Zap,
+  Activity,
+  GraduationCap,
+  Palette,
+  Code,
+  Music
 } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
@@ -180,16 +173,6 @@ const LandingPage: React.FC = () => {
         setCategories(defaultCategories);
       }
       setCategoriesLoading(false);
-    };
-
-    fetchCategories();
-  }, []);
-          { name: 'Coding', icon: Code },
-          { name: 'Hackathon', icon: Laptop }
-        ]);
-      } finally {
-        setCategoriesLoading(false);
-      }
     };
 
     fetchCategories();
