@@ -66,22 +66,6 @@ const LandingPage: React.FC = () => {
         setLoading(true);
         console.log('Fetching events from Supabase...');
         
-        // First, let's test the connection
-        const { data: testData, error: testError } = await supabase
-          .from('events')
-          .select('count')
-          .limit(1);
-        
-        if (testError) {
-          console.error('Supabase connection test failed:', testError);
-          setEvents([]);
-          setLoading(false);
-          return;
-        }
-        
-        console.log('Supabase connection successful');
-        
-        // Now fetch actual events
         const { data, error } = await supabase
           .from('events')
           .select(`
@@ -109,17 +93,6 @@ const LandingPage: React.FC = () => {
           console.error('Error fetching events:', error);
           setEvents([]);
         } else {
-          console.log('Events fetched successfully:', data);
-          console.log('Number of events:', data?.length || 0);
-          // Debug: Log each event's category data
-          data?.forEach((event, index) => {
-            console.log(`Event ${index + 1}:`, {
-              title: event.title,
-              custom_category: event.custom_category,
-              category_id: event.category_id,
-              fullEvent: event
-            });
-          });
           setEvents(data || []);
         }
       } catch (error) {
