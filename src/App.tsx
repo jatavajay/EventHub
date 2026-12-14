@@ -19,6 +19,7 @@ import AuthForm from './components/Auth/AuthForm';
 import LandingPage from './pages/LandingPage';
 import UserDashboard from './pages/UserDashboard';
 import HostDashboard from './pages/HostDashboard';
+import TicketConfirmation from './pages/TicketConfirmation';
 import { useAuth } from './contexts/AuthContext';
 
 // Role-aware redirect after login
@@ -96,6 +97,16 @@ function App() {
               element={
                 <ProtectedRoute>
                   <TicketPurchase />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Ticket Confirmation with QR */}
+            <Route
+              path="/ticket/:ticketId"
+              element={
+                <ProtectedRoute>
+                  <TicketConfirmation />
                 </ProtectedRoute>
               }
             />

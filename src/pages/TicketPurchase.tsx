@@ -66,7 +66,7 @@ const TicketPurchase: React.FC = () => {
         throw new Error('Booking deadline has passed');
       }
 
-      const { error } = await supabase
+      const { data: newTicket, error } = await supabase
         .from('tickets')
         .insert([{
           event_id: event.id,
@@ -74,12 +74,14 @@ const TicketPurchase: React.FC = () => {
           purchase_price: event.ticket_price || 0,
           status: 'confirmed',
           description: ticketDescription
-        }]);
+        }])
+        .select()
+        .single();
 
       if (error) throw error;
 
-      toast.success('Ticket purchased successfully!');
-      navigate('/tickets');
+      toast.success('Ticket booked successfully!');
+      navigate(`/ticket/${newTicket.id}`);
     } catch (error: any) {
       console.error('Error purchasing ticket:', error);
       toast.error(error.message || 'Error purchasing ticket');

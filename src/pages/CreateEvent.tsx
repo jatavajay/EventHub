@@ -541,14 +541,15 @@ const CreateEvent: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Promo Video URL
+                  🎥 Online Join Link <span className="text-gray-400 font-normal">(Zoom / Google Meet / Teams)</span>
                 </label>
                 <input
                   {...register('promo_video_url')}
                   type="url"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="YouTube/Vimeo URL"
+                  placeholder="https://zoom.us/j/... or meet.google.com/..."
                 />
+                <p className="mt-1 text-xs text-gray-400">Attendees will see this link on their ticket after booking</p>
                 {errors.promo_video_url && (
                   <p className="mt-1 text-sm text-red-600">{errors.promo_video_url.message}</p>
                 )}
