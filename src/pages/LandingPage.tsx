@@ -93,6 +93,7 @@ const LandingPage: React.FC = () => {
           console.error('Error fetching events:', error);
           setEvents([]);
         } else {
+          console.log('Events loaded:', data?.length);
           setEvents(data || []);
         }
       } catch (error) {
