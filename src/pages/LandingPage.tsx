@@ -62,46 +62,24 @@ const LandingPage: React.FC = () => {
   // Fetch real events from Supabase
   useEffect(() => {
     const fetchEvents = async () => {
+      setLoading(true);
       try {
-        setLoading(true);
-        console.log('Fetching events from Supabase...');
-        
         const { data, error } = await supabase
           .from('events')
-          .select(`
-            id,
-            title,
-            description,
-            date_time,
-            venue,
-            organizer_name,
-            prize_money,
-            ticket_price,
-            ticket_type,
-            banner_url,
-            status,
-            max_participants,
-            booking_deadline,
-            ticket_limit,
-            custom_category,
-            category_id
-          `)
+          .select('id,title,description,date_time,venue,organizer_name,prize_money,ticket_price,ticket_type,banner_url,status,max_participants,booking_deadline,ticket_limit,custom_category,category_id')
           .order('date_time', { ascending: true })
           .limit(20);
 
         if (error) {
-          console.error('Error fetching events:', error);
-          setEvents([]);
-        } else {
-          console.log('Events loaded:', data?.length);
-          setEvents(data || []);
+          console.error('Events fetch error:', error.message, error.code);
         }
-      } catch (error) {
-        console.error('Error:', error);
+        console.log('Events loaded:', data?.length ?? 0, error ?? 'no error');
+        setEvents(data ?? []);
+      } catch (err) {
+        console.error('Events exception:', err);
         setEvents([]);
-      } finally {
-        setLoading(false);
       }
+      setLoading(false);
     };
 
     fetchEvents();
@@ -179,42 +157,33 @@ const LandingPage: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
 
+  const defaultCategories = [
+    { name: 'Technology' }, { name: 'Business' }, { name: 'Education' },
+    { name: 'Entertainment' }, { name: 'Sports' }, { name: 'Arts & Culture' },
+    { name: 'Food & Drink' }, { name: 'Networking' }, { name: 'Workshop' }
+  ];
+
   // Fetch categories from Supabase
   useEffect(() => {
     const fetchCategories = async () => {
+      setCategoriesLoading(true);
       try {
-        setCategoriesLoading(true);
         const { data, error } = await supabase
           .from('categories')
           .select('*')
           .order('name');
 
-        if (error) {
-          console.error('Error fetching categories:', error);
-          // Fallback to default categories if Supabase fails
-          setCategories([
-            { name: 'Music', icon: Music },
-            { name: 'Tech', icon: Laptop },
-            { name: 'Business', icon: Briefcase },
-            { name: 'Sports', icon: Activity },
-            { name: 'Education', icon: GraduationCap },
-            { name: 'Arts', icon: Palette },
-            { name: 'Coding', icon: Code },
-            { name: 'Hackathon', icon: Laptop }
-          ]);
-        } else {
-          setCategories(data || []);
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        // Fallback to default categories
-        setCategories([
-          { name: 'Music', icon: Music },
-          { name: 'Tech', icon: Laptop },
-          { name: 'Business', icon: Briefcase },
-          { name: 'Sports', icon: Activity },
-          { name: 'Education', icon: GraduationCap },
-          { name: 'Arts', icon: Palette },
+        console.log('Categories loaded:', data?.length ?? 0, error ?? 'no error');
+        setCategories(data?.length ? data : defaultCategories);
+      } catch (err) {
+        console.error('Categories exception:', err);
+        setCategories(defaultCategories);
+      }
+      setCategoriesLoading(false);
+    };
+
+    fetchCategories();
+  }, []);
           { name: 'Coding', icon: Code },
           { name: 'Hackathon', icon: Laptop }
         ]);
