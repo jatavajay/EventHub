@@ -7,7 +7,7 @@ interface AuthContextType {
   profile: Profile | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, name: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string, role?: 'user' | 'host') => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<void>;
@@ -153,31 +153,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, name: string) => {
+  const signUp = async (email: string, password: string, name: string, role: 'user' | 'host' = 'user') => {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { name }
-        }
+        options: { data: { name, role } }
       });
 
       if (error) throw error;
 
-      // Create profile row immediately after signup
       if (data.user) {
         const { error: profileError } = await supabase
           .from('profiles')
-          .insert({
-            id: data.user.id,
-            email,
-            name,
-            role: 'user'
-          });
+          .insert({ id: data.user.id, email, name, role });
 
         if (profileError && profileError.code !== '23505') {
-          // 23505 = unique violation (profile already exists), safe to ignore
           console.error('Profile creation error:', profileError);
         }
       }

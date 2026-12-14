@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -37,7 +37,19 @@ const AuthForm: React.FC = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const [selectedRole, setSelectedRole] = useState<'user' | 'host'>('user');
+  const { signIn, signUp, profile } = useAuth();
+
+  // Redirect after login based on role
+  useEffect(() => {
+    if (profile) {
+      if (profile.role === 'host' || profile.role === 'admin') {
+        navigate('/host');
+      } else {
+        navigate('/dashboard');
+      }
+    }
+  }, [profile]);
   const navigate = useNavigate();
 
   const signInForm = useForm<SignInForm>({
@@ -53,7 +65,7 @@ const AuthForm: React.FC = () => {
     try {
       await signIn(data.email, data.password);
       toast.success('Welcome back!');
-      navigate('/admin');
+      // redirect handled by useEffect watching profile.role
     } catch (error: any) {
       toast.error(error.message || 'Error signing in');
     } finally {
@@ -64,7 +76,7 @@ const AuthForm: React.FC = () => {
   const handleSignUp = async (data: SignUpForm) => {
     setLoading(true);
     try {
-      await signUp(data.email, data.password, data.name);
+      await signUp(data.email, data.password, data.name, selectedRole);
       toast.success('Account created! You can now sign in.');
       setIsSignUp(false);
     } catch (error: any) {
@@ -88,7 +100,7 @@ const AuthForm: React.FC = () => {
         </div>
         
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">EventSync</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">EventHub</h1>
           <p className="text-gray-600">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </p>
@@ -96,10 +108,41 @@ const AuthForm: React.FC = () => {
 
         {isSignUp ? (
           <form onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-6">
+            {/* Role Selection */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full Name
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-3">I want to</label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole('user')}
+                  className={`p-4 rounded-lg border-2 text-center transition-all ${
+                    selectedRole === 'user'
+                      ? 'border-blue-600 bg-blue-50 text-blue-700'
+                      : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="text-2xl mb-1">🎟️</div>
+                  <div className="font-medium text-sm">Attend Events</div>
+                  <div className="text-xs text-gray-500 mt-1">Buy tickets & join</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole('host')}
+                  className={`p-4 rounded-lg border-2 text-center transition-all ${
+                    selectedRole === 'host'
+                      ? 'border-purple-600 bg-purple-50 text-purple-700'
+                      : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="text-2xl mb-1">🎙️</div>
+                  <div className="font-medium text-sm">Host Events</div>
+                  <div className="text-xs text-gray-500 mt-1">Create & manage</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input

@@ -17,9 +17,24 @@ import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
 import AuthForm from './components/Auth/AuthForm';
 import LandingPage from './pages/LandingPage';
+import UserDashboard from './pages/UserDashboard';
+import HostDashboard from './pages/HostDashboard';
+import { useAuth } from './contexts/AuthContext';
+
+// Role-aware redirect after login
+const DashboardRedirect: React.FC = () => {
+  const { profile, loading } = useAuth();
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+    </div>
+  );
+  if (!profile) return <Navigate to="/auth" replace />;
+  if (profile.role === 'host' || profile.role === 'admin') return <Navigate to="/host" replace />;
+  return <Navigate to="/dashboard" replace />;
+};
 
 function App() {
-  console.log('App component rendering');
   return (
     <AuthProvider>
       <Router>
@@ -28,34 +43,68 @@ function App() {
             position="top-right"
             toastOptions={{
               duration: 4000,
-              style: {
-                background: '#363636',
-                color: '#fff',
-              },
-              success: {
-                style: {
-                  background: '#10B981',
-                },
-              },
-              error: {
-                style: {
-                  background: '#EF4444',
-                },
-              },
+              style: { background: '#363636', color: '#fff' },
+              success: { style: { background: '#10B981' } },
+              error: { style: { background: '#EF4444' } },
             }}
           />
-          
+
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<AuthForm />} />
             <Route path="/event/:eventId" element={<EventDetails />} />
-            
-            {/* Protected Admin Routes */}
+
+            {/* Smart redirect after login */}
+            <Route path="/login" element={<DashboardRedirect />} />
+
+            {/* User (Attendee) Dashboard */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['user', 'admin']}>
+                  <UserDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Host Dashboard */}
+            <Route
+              path="/host"
+              element={
+                <ProtectedRoute allowedRoles={['host', 'admin']}>
+                  <HostDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Host settings via admin layout */}
+            <Route
+              path="/host/settings"
+              element={
+                <ProtectedRoute allowedRoles={['host', 'admin']}>
+                  <DashboardLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Settings />} />
+            </Route>
+
+            {/* Ticket Purchase */}
+            <Route
+              path="/ticket-purchase/:eventId"
+              element={
+                <ProtectedRoute>
+                  <TicketPurchase />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin / Host event management routes */}
             <Route
               path="/admin"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['host', 'admin']}>
                   <DashboardLayout />
                 </ProtectedRoute>
               }
@@ -71,12 +120,20 @@ function App() {
               <Route path="settings" element={<Settings />} />
               <Route path="profile" element={<Settings />} />
             </Route>
-            
-            {/* Ticket Purchase Route */}
-            <Route path="/ticket-purchase/:eventId" element={<TicketPurchase />} />
-            
-            {/* Redirect old routes to admin */}
-            <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+
+            {/* Settings accessible to all logged-in users */}
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Settings />} />
+            </Route>
+
+            {/* Legacy redirects */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
