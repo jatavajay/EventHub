@@ -451,10 +451,14 @@ const LandingPage: React.FC = () => {
           )}
         </div>
 
-        {/* Events Section */}
-        <div className="mt-16" id="events">
-          <h2 className="text-3xl font-bold mb-8 text-left px-8">Trending Events in India</h2>
-        
+        {/* Events Section - moved outside hero */}
+
+
+      </section>
+
+      {/* Trending Events Section */}
+      <div className="py-12 px-8 bg-gray-50 dark:bg-gray-900" id="events">
+        <h2 className="text-3xl font-bold mb-8 text-left">Trending Events in India</h2>
         <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-thin scrollbar-thumb-blue-600 scrollbar-track-gray-200">
           {loading ? (
             <p>Loading events...</p>
@@ -504,9 +508,6 @@ const LandingPage: React.FC = () => {
           )}
         </div>
       </div>
-
-
-      </section>
 
       {/* Categories Section */}
       <div className="py-12 px-8 bg-gray-100 dark:bg-gray-800" id="categories">
@@ -565,6 +566,29 @@ const LandingPage: React.FC = () => {
                 );
               })
           )}
+        </div>
+      </div>
+
+      {/* Why Choose EventHub */}
+      <div className={`py-16 px-8 ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+        <h2 className="text-3xl font-bold text-center mb-12">Why Choose EventHub?</h2>
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            { icon: Users, bg: 'bg-blue-100', color: 'text-blue-600', title: 'Role-Based Access', desc: 'Separate dashboards for Hosts and Attendees. Hosts manage events, attendees discover and book — each with a tailored experience.' },
+            { icon: Ticket, bg: 'bg-purple-100', color: 'text-purple-600', title: 'Instant QR Tickets', desc: 'Book a ticket and instantly receive a QR-coded confirmation. Scan at entry or join the online session directly from your ticket.' },
+            { icon: TrendingUp, bg: 'bg-green-100', color: 'text-green-600', title: 'Real-Time Analytics', desc: 'Hosts get live stats — tickets sold, revenue earned, and event performance charts — all in one dashboard.' },
+            { icon: Shield, bg: 'bg-red-100', color: 'text-red-600', title: 'Secure by Default', desc: 'Row-Level Security on every table. Users can only access their own data. Built on Supabase PostgreSQL with full RLS policies.' },
+            { icon: Video, bg: 'bg-yellow-100', color: 'text-yellow-600', title: 'Online & Offline Events', desc: 'Host in-person seminars or online workshops. Add a Zoom or Meet link — attendees get it directly on their ticket.' },
+            { icon: Zap, bg: 'bg-indigo-100', color: 'text-indigo-600', title: 'Fast & Responsive', desc: 'Built with Vite + React 18 and Tailwind CSS. Loads fast and works on mobile, tablet, and desktop.' },
+          ].map(item => (
+            <div key={item.title} className={`rounded-xl p-6 ${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'} hover:shadow-md transition-shadow`}>
+              <div className={`w-14 h-14 ${item.bg} rounded-xl flex items-center justify-center mb-4`}>
+                <item.icon className={`w-7 h-7 ${item.color}`} />
+              </div>
+              <h3 className="text-lg font-bold mb-2">{item.title}</h3>
+              <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{item.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
 
