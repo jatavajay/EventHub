@@ -18,6 +18,7 @@ import {
   Plus,
   Settings,
   User,
+  Users,
   Ticket,
   LogOut,
   Mic,
@@ -32,7 +33,10 @@ import {
   GraduationCap,
   Palette,
   Code,
-  Music
+  Music,
+  TrendingUp,
+  Shield,
+  Video
 } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
