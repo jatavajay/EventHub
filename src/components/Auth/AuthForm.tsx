@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useAuth } from '../../contexts/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from 'lucide-react';
 
@@ -39,18 +39,22 @@ const AuthForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState<'user' | 'host'>('user');
   const { signIn, signUp, profile } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  // Redirect after login based on role
+  // After login, go back to where they were trying to go, or default by role
   useEffect(() => {
     if (profile) {
-      if (profile.role === 'host' || profile.role === 'admin') {
+      const returnTo = (location.state as any)?.returnTo;
+      if (returnTo) {
+        navigate(returnTo, { replace: true });
+      } else if (profile.role === 'host' || profile.role === 'admin') {
         navigate('/host');
       } else {
         navigate('/dashboard');
       }
     }
   }, [profile]);
-  const navigate = useNavigate();
 
   const signInForm = useForm<SignInForm>({
     resolver: yupResolver(signInSchema),

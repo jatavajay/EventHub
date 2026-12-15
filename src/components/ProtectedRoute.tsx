@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 interface ProtectedRouteProps {
@@ -9,6 +9,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
   const { user, profile, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -21,11 +22,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
     );
   }
 
-  if (!user) return <Navigate to="/auth" replace />;
+  // Not logged in — save current path and redirect to auth
+  if (!user) return <Navigate to="/auth" state={{ returnTo: location.pathname }} replace />;
 
-  // If roles are restricted and profile is loaded, check role
+  // Wrong role — redirect to correct dashboard
   if (allowedRoles && profile && !allowedRoles.includes(profile.role)) {
-    // Redirect to appropriate dashboard
     if (profile.role === 'host') return <Navigate to="/host" replace />;
     return <Navigate to="/dashboard" replace />;
   }
