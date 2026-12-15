@@ -6,7 +6,8 @@ import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 
 const TicketPurchase: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { eventId } = useParams<{ eventId: string }>();
+  const id = eventId;
   const { user } = useAuth();
   const navigate = useNavigate();
   const [event, setEvent] = useState<Event | null>(null);
@@ -36,7 +37,7 @@ const TicketPurchase: React.FC = () => {
     } catch (error) {
       console.error('Error fetching event:', error);
       toast.error('Error loading event details');
-      navigate('/events');
+      navigate(-1 as any); // go back to previous page
     } finally {
       setLoading(false);
     }

@@ -56,6 +56,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ eventId: propEventId }) => 
       } catch (err) {
         setError('Failed to fetch event details.');
         console.error(err);
+        // Don't navigate away - show error on the page instead
       } finally {
         setLoading(false);
       }
